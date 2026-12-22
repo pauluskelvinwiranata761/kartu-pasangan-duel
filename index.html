@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartu Pasangan Duel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#000;--mute:#707070;--line:#e4e4e4;--edge:#dcdcdc;--hover:#f5f5f5;--sans:'Poppins',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--fg);font-family:var(--sans);min-height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;-webkit-font-smoothing:antialiased}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+.screen{display:none;width:100%;max-width:640px;animation:in .3s ease}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--bg);border:1px solid var(--edge);border-radius:16px;padding:24px}
+.logo{font-weight:600;font-size:clamp(28px,6vw,36px);letter-spacing:-.02em;line-height:1.1}
+.by{font-size:12px;color:var(--mute);margin-top:6px}
+.by b{color:var(--fg);font-weight:600}
+.about{font-size:14px;line-height:1.65;color:var(--mute);margin:14px 0 22px}
+.tag{font-size:12px;color:var(--mute)}
+.sp{height:20px}.sp-s{height:10px}
+label{display:block;font-size:12px;font-weight:500;color:var(--mute);margin:18px 0 6px}
+input,select{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;font:inherit;font-size:15px;outline:none;transition:border-color .15s}
+input:focus,select:focus{border-color:var(--fg)}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#000 50%),linear-gradient(135deg,#000 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{width:100%;padding:14px 18px;font:inherit;font-weight:500;font-size:15px;cursor:pointer;border:1px solid var(--fg);background:var(--fg);color:var(--bg);transition:all .15s;border-radius:10px}
+.btn:hover:not(:disabled){background:var(--bg);color:var(--fg)}
+.btn.ghost{background:transparent;color:var(--fg)}
+.btn.ghost:hover:not(:disabled){background:var(--fg);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.sm{width:auto;padding:8px 12px;font-size:12px}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--mute);font-size:12px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.code{font-weight:600;font-size:clamp(34px,10vw,48px);letter-spacing:.2em;text-align:center;border:1px solid var(--edge);border-radius:10px;padding:14px 8px 14px 20px;margin:10px 0}
+.players{display:grid;gap:8px;margin-top:6px}
+.pl{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.pl b{font-weight:500}
+.pl .st{font-size:11px;color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;background:var(--fg);border-radius:50%;margin-right:10px}
+.dot.off{background:transparent;border:1px solid var(--mute)}
+.note{font-size:12px;color:var(--mute);line-height:1.5;margin-top:8px}
+.sumbox{border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;line-height:1.9}
+.sumbox i{font-style:normal;color:var(--mute)}
+.rules{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.7;color:var(--mute);margin:18px 0 0}
+.rules b{color:var(--fg);font-weight:500}
+.scorebar{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin-bottom:12px}
+.sc{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);transition:all .2s}
+.sc.r{text-align:right}
+.sc.turn{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg)}
+.sc .n{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .p{font-size:28px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sc .p small{font-size:12px;font-weight:400;color:var(--mute);letter-spacing:0;margin-left:4px}
+.sc .a{font-size:11px;color:var(--mute);height:16px}
+.sc.turn .a{color:var(--fg);font-weight:500}
+.vs{display:flex;align-items:center;font-size:11px;color:var(--mute)}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-bottom:12px}
+.turnb{font-size:12px;font-weight:500;margin-bottom:12px;padding:8px 12px;border-radius:8px;background:var(--hover);text-align:center}
+.turnb.me{background:var(--fg);color:var(--bg)}
+.grid{display:grid;gap:8px}
+.cd{aspect-ratio:1;border:0;background:transparent;padding:0;cursor:pointer;perspective:600px;-webkit-tap-highlight-color:transparent}
+.cd .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s ease}
+.cd.up .in{transform:rotateY(180deg)}
+.cd .bk,.cd .fr{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cd .bk{background:var(--fg);border:1px solid var(--fg);background-image:radial-gradient(circle at 50% 50%,#fff 0 2px,transparent 2.5px);background-size:14px 14px}
+.cd .fr{background:var(--bg);border:1.5px solid var(--fg);transform:rotateY(180deg);font-size:clamp(22px,7vw,34px);line-height:1}
+.grid[data-c="5"] .fr{font-size:clamp(20px,6vw,30px)}
+.grid[data-c="6"] .fr{font-size:clamp(16px,4.6vw,28px)}
+.grid[data-c="6"] .cd .bk{background-size:11px 11px}
+.grid[data-c="6"]{gap:6px}
+.cd.can:hover .bk{opacity:.82}
+.cd.done .fr{border-style:dashed;border-color:var(--mute);color:var(--mute);background:var(--hover)}
+.cd.trap .fr{background:var(--fg);color:var(--bg)}
+.cd.gone{cursor:default}
+.cd.gone .fr{background:transparent;color:var(--edge);border:1px dashed var(--edge)}
+.cd:not(.can){cursor:default}
+.cd.shake .in{animation:shake .45s}
+@keyframes shake{0%,100%{transform:rotateY(180deg) translateX(0)}25%{transform:rotateY(180deg) translateX(-5px)}75%{transform:rotateY(180deg) translateX(5px)}}
+.verdict{margin-top:14px;border-left:2px solid var(--fg);padding:4px 0 4px 14px;font-size:14px;line-height:1.6;color:#333;min-height:28px}
+.verdict b{color:var(--fg)}
+.big{font-size:clamp(32px,9vw,50px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.final{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.final .sc{padding:18px;border-radius:12px}
+.final .sc .p{font-size:44px}
+.final .sc.win{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.final .sc.win .n,.final .sc.win .p small{color:#bbb}
+.recap{display:grid;gap:8px;margin:0 0 20px}
+.rcp{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;line-height:1.4}
+.rcp span:last-child{color:var(--mute);text-align:right;font-size:12px}
+#ov{position:fixed;inset:0;background:rgba(255,255,255,.92);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:20px;text-align:center}
+#ov.on{display:flex}
+.spin{width:36px;height:36px;border:2px solid var(--line);border-top-color:var(--fg);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#ovt{font-size:13px}
+#toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:all .25s;z-index:60;max-width:90vw;text-align:center;line-height:1.5}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:520px){.card{padding:16px}.row{grid-template-columns:1fr}.grid{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- HOME -->
+<section class="screen on" id="home">
+  <div class="logo">Kartu Pasangan Duel</div>
+  <div class="by">Dibuat oleh <b>Paulus Kelvin Wiranata, S.Kom.</b></div>
+  <p class="about">Adu ingatan untuk dua pemain. Bergantian membuka dua kartu. Kalau cocok, kamu dapat poin dan jalan lagi. Hati-hati, ada kartu jebakan yang menghanguskan poinmu, jadi hasilnya sering terbalik di akhir.</p>
+  <div class="card">
+    <label style="margin-top:0">Nama kamu</label>
+    <input id="name" maxlength="16" placeholder="Masukkan nama" autocomplete="off">
+    <div class="sp"></div>
+    <button class="btn" id="btnHost">Buat Sesi Baru</button>
+    <div class="divider">atau gabung</div>
+    <div class="row" style="grid-template-columns:1fr auto">
+      <input id="joinCode" maxlength="5" placeholder="Kode sesi" style="text-transform:uppercase;letter-spacing:.2em" autocomplete="off">
+      <button class="btn ghost" id="btnJoin" style="width:auto;padding:0 22px">Gabung</button>
+    </div>
+  </div>
+</section>
+
+<!-- LOBBY -->
+<section class="screen" id="lobby">
+  <div class="tag" id="lobTag">Lobi sesi</div>
+  <div class="sp-s"></div>
+  <div class="card">
+    <div class="tag">Kode sesi</div>
+    <div class="code" id="lobCode">-----</div>
+    <div class="row" id="shareRow">
+      <button class="btn ghost sm" id="cpCode">Salin kode</button>
+      <button class="btn ghost sm" id="cpLink">Salin tautan</button>
+    </div>
+    <label>Pemain</label>
+    <div class="players" id="players"></div>
+
+    <div class="rules">
+      <b>Cara main:</b> bergantian membuka dua kartu.
+      Kalau cocok, kamu dapat <b>10 poin</b> dan boleh membuka lagi. Pasangan beruntun memberi bonus kombo <b>+5</b> tiap kali.
+      Kalau tidak cocok, kartu ditutup lagi dan giliran pindah ke lawan.
+      Kartu <b>jebakan ☠</b> menghanguskan <b>setengah poinmu</b> dan langsung mengakhiri gilirannya. Jebakan yang sudah terbuka hilang dari papan.
+      Pemain dengan poin terbanyak saat semua pasangan ditemukan menang.
+    </div>
+
+    <div id="hostForm">
+      <div class="row">
+        <div><label>Jumlah kartu</label>
+          <select id="sSize"><option value="24">24 kartu (4 x 6)</option><option value="30">30 kartu (5 x 6)</option><option value="36" selected>36 kartu (6 x 6)</option><option value="48">48 kartu (6 x 8)</option><option value="60">60 kartu (6 x 10)</option></select></div>
+        <div><label>Kartu jebakan</label>
+          <select id="sTrap"><option value="2">2 jebakan</option><option value="4" selected>4 jebakan</option><option value="6">6 jebakan</option><option value="8">8 jebakan</option></select></div>
+      </div>
+      <div class="sp"></div>
+      <button class="btn" id="btnStart" disabled>Menunggu lawan…</button>
+    </div>
+
+    <div id="guestView" style="display:none">
+      <label>Pengaturan dari host</label>
+      <div class="sumbox" id="sum"></div>
+      <p class="note" style="text-align:center;margin-top:14px">Menunggu host memulai permainan…</p>
+    </div>
+    <div class="sp"></div>
+    <button class="btn ghost" id="btnLeave">Keluar</button>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <div class="scorebar">
+    <div class="sc" id="scMe"><div class="n" id="nMe">—</div><div class="p"><span id="pMe">0</span><small>poin</small></div><div class="a" id="aMe"></div></div>
+    <div class="vs">VS</div>
+    <div class="sc r" id="scOp"><div class="n" id="nOp">—</div><div class="p"><span id="pOp">0</span><small>poin</small></div><div class="a" id="aOp"></div></div>
+  </div>
+  <div class="card">
+    <div class="meta"><span id="qLeft">Pasangan tersisa 0</span><span id="qTrap"></span></div>
+    <div class="turnb" id="turnB"></div>
+    <div class="grid" id="grid"></div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+</section>
+
+<!-- END -->
+<section class="screen" id="end">
+  <div class="tag">Permainan selesai</div>
+  <div class="sp-s"></div>
+  <div class="card">
+    <div class="big" id="endTitle">Seri.</div>
+    <div class="final">
+      <div class="sc" id="fMe"><div class="n" id="fnMe"></div><div class="p"><span id="fpMe">0</span><small>poin</small></div></div>
+      <div class="sc r" id="fOp"><div class="n" id="fnOp"></div><div class="p"><span id="fpOp">0</span><small>poin</small></div></div>
+    </div>
+    <div class="recap" id="recap"></div>
+    <button class="btn" id="btnAgain">Main Lagi</button>
+    <div class="sp-s"></div>
+    <button class="btn ghost" id="btnHome">Keluar ke Beranda</button>
+  </div>
+</section>
+
+</main>
+
+<div id="ov"><div class="spin"></div><div id="ovt">Memuat…</div></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+<script>window.mqtt||document.write('<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"><\/script>')</script>
+<script>
+(()=>{
+/* =====================================================================
+   KONEKSI: pesan antar pemain lewat server MQTT publik gratis
+   (WebSocket aman). Host memegang susunan kartu. Tamu hanya menerima
+   isi kartu yang sedang terbuka, jadi tidak bisa mengintip.
+   ===================================================================== */
+const BROKERS=[
+  'wss://mqtt.eclipseprojects.io:443/mqtt',
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt'
+];
+const TOPIC_ROOT='kartuduel/v1/';
+const VS='\uFE0E';
+const SYMS=['★','●','▲','■','◆','♥','♠','♣','♪','☾','✿','♞','⚑','☻','✚','❖','♦','♫','✦','☆','♛','♜','♝','✱','❀','✸','⬢','⬟','▼','◀'].map(s=>s+VS);
+/* ukuran papan: jumlah kartu -> kolom. Semua baris selalu penuh (kolom x baris = jumlah kartu) */
+const BOARDS={24:4,30:5,36:6,48:6,60:6};
+const SKULL='☠'+VS;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const G={role:null,name:'',oppName:'',code:'',S:{size:36,traps:4,pairs:16},
+  st:null,inGame:false,hb:null,lastSeen:0,token:0,
+  net:null,link:false,cid:null,guestCid:null,hs:null,gridKey:'',endT:null};
+let H=null;
+let wl=null;
+
+/* ---------- util ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||3600)}
+function overlay(on,t){$('#ov').classList.toggle('on',on);if(t)$('#ovt').textContent=t}
+function me(){return G.role}
+function op(){return G.role==='host'?'guest':'host'}
+function names(){return{host:G.role==='host'?G.name:G.oppName,guest:G.role==='guest'?G.name:G.oppName}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function genCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:5},()=>c[Math.floor(Math.random()*c.length)]).join('')}
+function rid(){return Math.random().toString(36).slice(2,10)}
+function getName(){const n=$('#name').value.trim();if(!n){toast('Isi nama dulu ya');$('#name').focus();return null}try{localStorage.setItem('kp_name',n)}catch(e){}return n}
+
+async function keepAwake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G.net)keepAwake()});
+
+/* ---------- lapisan jaringan (MQTT) ---------- */
+function connectBroker(url){
+  return new Promise((res,rej)=>{
+    let done=false,c=null;
+    const fail=()=>{if(done)return;done=true;clearTimeout(to);try{c&&c.end(true)}catch(e){}rej(new Error('gagal'))};
+    const to=setTimeout(fail,7000);
+    if(typeof mqtt==='undefined'){fail();return}
+    try{
+      c=mqtt.connect(url,{clientId:'kp_'+rid()+Date.now().toString(36),clean:true,connectTimeout:6000,reconnectPeriod:0,keepalive:30,protocolVersion:4});
+    }catch(e){fail();return}
+    c.on('error',()=>{});
+    c.once('connect',()=>{
+      if(done){try{c.end(true)}catch(e){}return}
+      done=true;clearTimeout(to);c.options.reconnectPeriod=2000;res(c);
+    });
+    c.once('close',()=>{if(!done)fail()});
+  });
+}
+
+function setupNet(client,url,role,code){
+  const base=TOPIC_ROOT+code;
+  const N={client,url,out:base+(role==='host'?'/g':'/h'),inn:base+(role==='host'?'/h':'/g'),seq:0,seen:new Set(),sid:rid(),lost:false};
+  G.net=N;
+  client.on('message',(topic,payload)=>{
+    if(G.net!==N||topic!==N.inn)return;
+    let m;try{m=JSON.parse(payload.toString())}catch(e){return}
+    if(!m||!m.t)return;
+    if(m.id){
+      if(N.seen.has(m.id))return;
+      N.seen.add(m.id);
+      if(N.seen.size>1500)N.seen=new Set([...N.seen].slice(-500));
+    }
+    if(role==='guest'&&m.to&&m.to!==G.cid)return;
+    if(role==='host')hostIn(m);else guestIn(m);
+  });
+  client.on('close',()=>{if(G.net===N&&G.link&&!N.lost){N.lost=true;toast('Koneksi terputus, menyambung ulang…',2500)}});
+  client.on('connect',()=>{if(G.net===N&&N.lost){N.lost=false;toast('Tersambung kembali',2000)}});
+  client.subscribe(N.inn,{qos:1});
+  return N;
+}
+
+function send(m,to){
+  const N=G.net;if(!N||!N.client||!N.client.connected)return;
+  m.id=N.sid+'-'+(N.seq++);
+  if(G.role==='host')m.to=to||G.guestCid;else m.cid=G.cid;
+  try{N.client.publish(N.out,JSON.stringify(m),{qos:1})}catch(e){}
+}
+
+function startHB(){
+  stopHB();G.lastSeen=Date.now();
+  G.hb=setInterval(()=>{
+    send({t:'ping'});
+    if(Date.now()-G.lastSeen>30000){
+      if(G.role==='host')guestLeft('Koneksi lawan terputus');
+      else goHome('Koneksi ke host terputus');
+    }
+  },5000);
+}
+function stopHB(){clearInterval(G.hb);G.hb=null}
+
+function resetNet(){
+  G.token++;stopHB();clearTimeout(G.endT);
+  H=null;
+  if(G.net){
+    if(G.link)send({t:'bye'});
+    const c=G.net.client;G.net=null;
+    try{c.end(false)}catch(e){}
+  }
+  try{wl&&wl.release()}catch(e){}wl=null;
+  G.link=false;G.role=null;G.oppName='';G.st=null;G.inGame=false;G.guestCid=null;G.hs=null;G.gridKey='';
+  overlay(false);
+}
+function goHome(msg){resetNet();show('home');if(msg)toast(msg,5200)}
+window.addEventListener('pagehide',()=>{if(G.net&&G.link)send({t:'bye'})});
+
+/* ---------- init ---------- */
+try{$('#name').value=localStorage.getItem('kp_name')||''}catch(e){}
+if(location.hash.length>1){$('#joinCode').value=location.hash.slice(1,6).toUpperCase().replace(/[^A-Z0-9]/g,'')}
+$('#joinCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));
+
+/* ---------- HOST ---------- */
+$('#btnHost').onclick=async()=>{
+  const n=getName();if(!n)return;
+  resetNet();G.name=n;G.role='host';
+  const tk=++G.token;
+  let client=null,url=null;
+  for(let i=0;i<BROKERS.length;i++){
+    if(tk!==G.token)return;
+    overlay(true,i?'Mencoba server lain…':'Menghubungkan ke server…');
+    try{client=await connectBroker(BROKERS[i]);url=BROKERS[i];break}catch(e){}
+  }
+  if(tk!==G.token){if(client)try{client.end(true)}catch(e){}return}
+  if(!client){goHome('Tidak bisa terhubung ke server. Periksa internet kamu lalu coba lagi.');return}
+  G.code=genCode();
+  setupNet(client,url,'host',G.code);
+  H={gid:0,cards:[],turn:'host',phase:'lobby',sel:[],scores:{host:0,guest:0},streak:0,ev:null,hist:[],timer:null,pairsLeft:0,trapsLeft:0};
+  keepAwake();overlay(false);
+  renderLobby();show('lobby');
+};
+
+function guestLeft(msg){
+  if(G.role!=='host')return;
+  stopHB();
+  G.link=false;G.guestCid=null;G.oppName='';G.inGame=false;
+  if(H){clearTimeout(H.timer);H.phase='lobby'}
+  overlay(false);
+  toast(msg||'Lawan terputus');
+  renderLobby();show('lobby');
+}
+
+function hostIn(m){
+  if(!H)return;
+  if(m.t==='join'){
+    if(G.link&&m.cid!==G.guestCid&&G.inGame){
+      send({t:'full',msg:'Permainan sedang berlangsung'},m.cid);return;
+    }
+    const fresh=!G.link||m.cid!==G.guestCid;
+    G.guestCid=m.cid;G.link=true;
+    G.oppName=String(m.name||'Pemain').slice(0,16);
+    if(fresh){startHB();toast(G.oppName+' bergabung')}
+    G.lastSeen=Date.now();
+    renderLobby();sendLobby();
+    if(G.inGame&&H.phase!=='lobby')send(buildState());
+    else if(!$('#lobby').classList.contains('on'))show('lobby');
+    return;
+  }
+  if(m.cid!==G.guestCid)return;
+  G.lastSeen=Date.now();
+  switch(m.t){
+    case 'flip':doFlip('guest',m.g,m.i);break;
+    case 'bye':guestLeft('Lawan keluar dari sesi');break;
+  }
+}
+
+function readSettings(){const size=+$('#sSize').value,traps=+$('#sTrap').value;G.S={size,traps,pairs:(size-traps)/2}}
+['sSize','sTrap'].forEach(id=>$('#'+id).addEventListener('input',()=>{readSettings();sendLobby()}));
+function sendLobby(){if(G.role==='host'&&G.link)send({t:'lobby',hostName:G.name,S:G.S})}
+
+function renderLobby(){
+  const host=G.role==='host';
+  $('#lobCode').textContent=G.code||'-----';
+  $('#lobTag').textContent=host?'Lobi · kamu host':'Lobi · kamu tamu';
+  $('#shareRow').style.display=host?'grid':'none';
+  $('#hostForm').style.display=host?'block':'none';
+  $('#guestView').style.display=host?'none':'block';
+  const hostName=host?G.name:G.oppName, guestName=host?G.oppName:G.name;
+  $('#players').innerHTML=
+    `<div class="pl"><b><span class="dot"></span>${esc(hostName||'—')}</b><span class="st">Host</span></div>`+
+    `<div class="pl"><b><span class="dot ${guestName?'':'off'}"></span>${guestName?esc(guestName):'Menunggu pemain…'}</b><span class="st">${guestName?'Siap':'Kosong'}</span></div>`;
+  if(host){
+    const ok=G.link&&G.oppName;
+    const b=$('#btnStart');b.disabled=!ok;b.textContent=ok?'Mulai Permainan':'Menunggu lawan…';
+    readSettings();
+  }else{
+    const s=G.S;
+    $('#sum').innerHTML=`<i>Jumlah kartu</i> ${s.size} (${BOARDS[s.size]} kolom)<br><i>Pasangan</i> ${s.pairs}<br><i>Kartu jebakan</i> ${s.traps}`;
+  }
+}
+
+$('#cpCode').onclick=()=>navigator.clipboard.writeText(G.code).then(()=>toast('Kode disalin'),()=>toast('Gagal menyalin'));
+$('#cpLink').onclick=()=>{
+  const link=location.href.split('#')[0]+'#'+G.code;
+  navigator.clipboard.writeText(link).then(()=>toast('Tautan disalin'),()=>toast('Gagal menyalin'));
+};
+$('#btnLeave').onclick=()=>goHome();
+$('#btnHome').onclick=()=>goHome();
+
+/* ---------- ALUR GAME (host) ---------- */
+$('#btnStart').onclick=()=>{
+  if(!G.link||!H)return;
+  readSettings();
+  clearTimeout(H.timer);
+  const syms=shuffle(SYMS.slice()).slice(0,G.S.pairs);
+  const deck=[];
+  syms.forEach(s=>{deck.push({v:s,tr:false,s:0});deck.push({v:s,tr:false,s:0})});
+  for(let i=0;i<G.S.traps;i++)deck.push({v:SKULL,tr:true,s:0});
+  H.cards=shuffle(deck);
+  H.gid++;H.sel=[];H.scores={host:0,guest:0};H.streak=0;H.ev=null;H.hist=[];
+  H.turn='host';H.phase='play';H.pairsLeft=G.S.pairs;H.trapsLeft=G.S.traps;
+  G.inGame=true;
+  bc();
+};
+
+function buildState(){
+  return{t:'st',gid:H.gid,cols:BOARDS[G.S.size]||6,phase:H.phase,turn:H.turn,scores:Object.assign({},H.scores),streak:H.streak,
+    names:names(),ev:H.ev,pairsLeft:H.pairsLeft,trapsLeft:H.trapsLeft,sel:H.sel.length,
+    c:H.cards.map(c=>c.s===0?{s:0}:{s:c.s,v:c.v,t:c.tr?1:0})};
+}
+function bc(){const m=buildState();send(Object.assign({},m));renderState(m)}
+
+function doFlip(who,gid,i){
+  if(!H||H.phase!=='play'||gid!==H.gid||H.turn!==who)return;
+  const c=H.cards[i];if(!c||c.s!==0)return;
+  c.s=1;H.sel.push(i);
+  if(c.tr){
+    H.phase='resolve';bc();
+    const h=H;h.timer=setTimeout(()=>{if(H===h)resolveTrap()},1100);
+  }else if(H.sel.length===2){
+    H.phase='resolve';bc();
+    const h=H;h.timer=setTimeout(()=>{if(H===h)resolvePair()},1100);
+  }else bc();
+}
+function other(w){return w==='host'?'guest':'host'}
+
+function resolveTrap(){
+  const who=H.turn;
+  const burn=Math.ceil(H.scores[who]/2);
+  H.scores[who]-=burn;
+  H.sel.forEach(i=>{const c=H.cards[i];c.s=c.tr?3:0});
+  H.sel=[];H.streak=0;H.trapsLeft--;
+  H.ev={k:'trap',who,pts:burn};
+  H.hist.push({k:'trap',who,pts:burn});
+  H.turn=other(who);H.phase='play';
+  bc();
+}
+function resolvePair(){
+  const who=H.turn;
+  const [a,b]=H.sel.map(i=>H.cards[i]);
+  if(a.v===b.v){
+    a.s=2;b.s=2;H.streak++;
+    const pts=10+5*(H.streak-1);
+    H.scores[who]+=pts;H.pairsLeft--;
+    H.ev={k:'match',who,pts,streak:H.streak,v:a.v};
+    H.hist.push({k:'match',who,pts,v:a.v});
+    H.sel=[];
+    H.phase=H.pairsLeft===0?'over':'play';
+  }else{
+    a.s=0;b.s=0;H.sel=[];H.streak=0;
+    H.ev={k:'miss',who};
+    H.turn=other(who);H.phase='play';
+  }
+  bc();
+}
+
+$('#btnAgain').onclick=()=>{
+  if(G.role!=='host')return;
+  G.inGame=false;H.phase='lobby';clearTimeout(H.timer);
+  send({t:'toLobby'});renderLobby();show('lobby');
+};
+
+/* ---------- GUEST ---------- */
+$('#btnJoin').onclick=async()=>{
+  const n=getName();if(!n)return;
+  const code=$('#joinCode').value.trim().toUpperCase();
+  if(code.length<5){toast('Masukkan kode 5 karakter');return}
+  resetNet();G.name=n;G.role='guest';G.code=code;G.cid=rid();
+  const tk=++G.token;
+
+  let joined=false,anyServer=false;
+  for(let i=0;i<BROKERS.length&&!joined;i++){
+    if(tk!==G.token)return;
+    overlay(true,i?'Mencari sesi '+code+' di server lain…':'Mencari sesi '+code+'…');
+    let client;
+    try{client=await connectBroker(BROKERS[i])}catch(e){continue}
+    anyServer=true;
+    if(tk!==G.token){try{client.end(true)}catch(e){}return}
+    const N=setupNet(client,BROKERS[i],'guest',code);
+    joined=await handshake(tk,N);
+    if(tk!==G.token)return;
+    if(!joined){G.net=null;try{client.end(true)}catch(e){}}
+  }
+  if(tk!==G.token)return;
+  if(!joined){
+    goHome(anyServer
+      ?'Sesi "'+code+'" tidak ditemukan. Pastikan kode benar dan host masih berada di lobi.'
+      :'Tidak bisa terhubung ke server. Periksa internet kamu lalu coba lagi.');
+    return;
+  }
+  overlay(false);
+  startHB();keepAwake();
+};
+
+function handshake(tk,N){
+  return new Promise(res=>{
+    let n=0,iv=null;
+    G.hs=()=>{clearInterval(iv);res(true)};
+    const tick=()=>{
+      if(tk!==G.token||G.net!==N){clearInterval(iv);G.hs=null;res(false);return}
+      if(n>=3){clearInterval(iv);G.hs=null;res(false);return}
+      n++;send({t:'join',name:G.name});
+    };
+    tick();iv=setInterval(tick,2200);
+  });
+}
+
+function guestIn(m){
+  if(!m)return;
+  G.lastSeen=Date.now();
+  switch(m.t){
+    case 'ping':break;
+    case 'bye':goHome('Host menutup sesi');break;
+    case 'lobby':{
+      G.link=true;G.oppName=m.hostName;G.S=m.S;
+      if(G.hs){const f=G.hs;G.hs=null;f()}
+      renderLobby();
+      if(!$('#game').classList.contains('on')&&!$('#end').classList.contains('on'))show('lobby');
+      break;}
+    case 'full':goHome(m.msg||'Sesi sudah penuh');break;
+    case 'st':overlay(false);G.inGame=true;renderState(m);break;
+    case 'toLobby':clearTimeout(G.endT);G.st=null;G.gridKey='';renderLobby();show('lobby');break;
+  }
+}
+
+/* ---------- RENDER ---------- */
+function buildGrid(m){
+  const g=$('#grid');
+  g.style.gridTemplateColumns=`repeat(${m.cols},1fr)`;g.dataset.c=m.cols;
+  g.innerHTML=m.c.map((_,i)=>`<button class="cd" data-i="${i}" aria-label="Kartu ${i+1}"><div class="in"><div class="bk"></div><div class="fr"></div></div></button>`).join('');
+  G.gridKey=m.gid+':'+m.c.length;
+}
+
+function evText(m){
+  const e=m.ev;if(!e)return'';
+  const mine=me();
+  const who=e.who===mine?'Kamu':esc(m.names[e.who]);
+  if(e.k==='match')return`<b>${who}</b> menemukan pasangan <b>+${e.pts}</b>${e.streak>1?` (kombo x${e.streak})`:''}.`;
+  if(e.k==='miss')return`<b>${who}</b> belum beruntung, kartu ditutup lagi.`;
+  if(e.k==='trap')return e.pts>0?`<b>${who}</b> kena jebakan! <b>−${e.pts}</b> poin hangus.`:`<b>${who}</b> kena jebakan, untung poinnya masih nol.`;
+  return'';
+}
+
+function renderState(m){
+  clearTimeout(G.endT);
+  show('game');
+  if(G.gridKey!==m.gid+':'+m.c.length)buildGrid(m);
+  const prev=G.st;
+  G.st=m;
+  const mine=me(),opp=op(),nm=m.names;
+  G.oppName=nm[opp];
+  const myTurn=m.phase==='play'&&m.turn===mine;
+  $('#nMe').textContent=nm[mine]+' (kamu)';$('#nOp').textContent=nm[opp];
+  $('#pMe').textContent=m.scores[mine];$('#pOp').textContent=m.scores[opp];
+  $('#scMe').classList.toggle('turn',m.turn===mine&&m.phase!=='over');
+  $('#scOp').classList.toggle('turn',m.turn===opp&&m.phase!=='over');
+  const kb=who=>m.turn===who&&m.streak>1&&m.phase!=='over'?`Kombo x${m.streak}`:(m.turn===who&&m.phase!=='over'?'Giliran '+(who===mine?'mu':'lawan'):'');
+  $('#aMe').textContent=kb(mine);$('#aOp').textContent=kb(opp);
+  $('#qLeft').textContent=`Pasangan tersisa ${m.pairsLeft}`;
+  $('#qTrap').textContent=`Jebakan tersisa ${m.trapsLeft}`;
+
+  const tb=$('#turnB');tb.className='turnb'+(myTurn?' me':'');
+  if(m.phase==='over')tb.textContent='Semua pasangan ditemukan';
+  else if(m.phase==='resolve')tb.textContent=m.turn===mine?'Memeriksa kartu…':`${nm[opp]} membuka kartu…`;
+  else if(myTurn)tb.textContent=m.sel===1?'Buka satu kartu lagi':'Giliranmu: buka sebuah kartu';
+  else tb.textContent=`${nm[opp]} sedang memilih kartu…`;
+
+  const cards=$('#grid').children;
+  m.c.forEach((c,i)=>{
+    const el=cards[i];if(!el)return;
+    const up=c.s!==0;
+    el.classList.toggle('up',up);
+    el.classList.toggle('done',c.s===2);
+    el.classList.toggle('trap',c.t===1&&c.s===1);
+    el.classList.toggle('gone',c.s===3);
+    el.classList.toggle('can',myTurn&&c.s===0);
+    const fr=el.querySelector('.fr');
+    if(up&&fr.textContent!==c.v)fr.textContent=c.v;
+    if(c.t===1&&c.s===1&&!(prev&&prev.c[i]&&prev.c[i].s===1&&prev.gid===m.gid)){
+      el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+    }
+  });
+  $('#verdict').innerHTML=evText(m);
+
+  if(m.phase==='over')G.endT=setTimeout(()=>renderEnd(m),1800);
+}
+
+$('#grid').addEventListener('click',e=>{
+  const b=e.target.closest('.cd');if(!b||!b.classList.contains('can'))return;
+  const m=G.st;if(!m||m.phase!=='play'||m.turn!==me())return;
+  const i=+b.dataset.i;
+  if(m.c[i].s!==0)return;
+  if(G.role==='host')doFlip('host',m.gid,i);
+  else send({t:'flip',g:m.gid,i});
+});
+
+function renderEnd(m){
+  const mine=me(),opp=op();
+  const sm=m.scores[mine],so=m.scores[opp];
+  $('#fnMe').textContent=m.names[mine]+' (kamu)';$('#fnOp').textContent=m.names[opp];
+  $('#fpMe').textContent=sm;$('#fpOp').textContent=so;
+  $('#fMe').classList.toggle('win',sm>so);$('#fOp').classList.toggle('win',so>sm);
+  $('#endTitle').textContent=sm>so?'Kamu menang.':sm<so?'Kamu kalah.':'Seri.';
+  const cnt=w=>H?H.hist.filter(h=>h.k==='match'&&h.who===w).length:null;
+  const trapCnt=w=>H?H.hist.filter(h=>h.k==='trap'&&h.who===w).length:null;
+  let html='';
+  if(H){
+    html=['host','guest'].map(w=>{
+      const nmw=w===mine?'Kamu':esc(m.names[w]);
+      return`<div class="rcp"><span><b>${nmw}</b></span><span>${cnt(w)} pasangan · ${trapCnt(w)} kena jebakan</span></div>`;
+    }).join('');
+  }
+  $('#recap').innerHTML=html;
+  $('#btnAgain').style.display=G.role==='host'?'block':'none';
+  show('end');
+}
+
+/* Enter untuk submit di beranda */
+$('#name').addEventListener('keydown',e=>{if(e.key==='Enter'){$('#joinCode').value?$('#btnJoin').click():$('#btnHost').click()}});
+$('#joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btnJoin').click()});
+})();
+</script>
+</body>
+</html>
